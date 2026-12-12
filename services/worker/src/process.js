@@ -15,4 +15,4 @@ function estimateEta(distanceKm) {
   return base + jitter;
 }
 
-module.exports = { nextStatus, estimateEta, FLOW };
+export { nextStatus, estimateEta, FLOW };

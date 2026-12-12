@@ -3,12 +3,14 @@
   "version": "1.0.0",
   "description": "Beacon background worker, moves orders along",
   "main": "src/index.js",
+  "type": "module",
   "scripts": {
     "start": "node src/index.js",
     "test": "node --test",
     "lint": "echo \"no linter set up yet\""
   },
   "dependencies": {
+    "dotenv": "^18.0.10",
     "pg": "8.11.3",
     "redis": "4.6.7"
   }

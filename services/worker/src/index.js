@@ -1,16 +1,19 @@
-const { createClient } = require('redis');
-const { Pool } = require('pg');
-const { nextStatus, estimateEta } = require('./process');
+import dotenv from 'dotenv'
+dotenv.config({path:'../../.env'});
 
+import { createClient } from 'redis';
+import pg from 'pg';
+const { Pool } = pg;
+import { nextStatus, estimateEta } from './process.js';
 const pool = new Pool({
-  host: process.env.DB_HOST || 'localhost',
-  port: 5432,
-  user: 'beacon_admin',
-  password: 'Beacon@2024!',
-  database: 'beacon',
+  host: process.env.DB_HOST ,
+  port: process.env.DB_PORT,
+  user:  process.env.DB_USER,
+  password:  process.env.DB_PASSWORD,
+  database:  process.env.DB_NAME ,
 });
 
-const redis = createClient({ url: process.env.REDIS_URL || 'redis://localhost:6379' });
+const redis = createClient({ url: process.env.REDIS_URL});
 redis.on('error', (e) => console.log('redis error', e.message));
 
 // keep everything we handled so we can debug later
