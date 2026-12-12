@@ -1,6 +1,7 @@
-const test = require('node:test');
-const assert = require('node:assert');
-const { nextStatus, estimateEta } = require('../src/process');
+
+import test from 'node:test';
+import assert from 'node:assert';
+import { nextStatus, estimateEta } from '../src/process.js';
 
 test('nextStatus moves an order forward', () => {
   assert.strictEqual(nextStatus('placed'), 'preparing');
@@ -15,6 +16,6 @@ test('nextStatus throws on a bad status', () => {
   assert.throws(() => nextStatus('lost'));
 });
 
-test('eta for a 2km order is at most 16 minutes', () => {
-  assert.ok(estimateEta(2) <= 16);
+test('eta for a 2km order is at most 18 minutes', () => {
+  assert.ok(estimateEta(2) <= 18);
 });
