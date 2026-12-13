@@ -11,6 +11,9 @@ pipeline {
     environment {
         REGISTRY = 'ghcr.io'
         IMAGE_OWNER = 'sriramb453'
+        EC2_HOST = '172.17.0.1'
+        EC2_USER = 'ubuntu'
+        DEPLOY_DIR = '/home/ubuntu/orbit-beacon'
     }
 
     stages {
@@ -101,11 +104,30 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy to EC2') {
+            steps {
+                sshagent(credentials: ['ec2-deploy-key']) {
+                    sh '''
+                        set -eu
+
+                        ssh -o StrictHostKeyChecking=no \
+                            $EC2_USER@$EC2_HOST \
+                            "cd $DEPLOY_DIR && \
+                            sed -i 's/^IMAGE_TAG=.*/IMAGE_TAG=$IMAGE_TAG/' .env && \
+                            docker compose pull && \
+                            docker compose run --rm migrate && \
+                            docker compose up -d --remove-orphans"
+
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'CI pipeline and GHCR image publishing passed.'
+            echo 'CI, GHCR publishing, and EC2 deployment completed successfully.'
         }
         failure {
             echo 'Pipeline failed. Check the stage logs.'

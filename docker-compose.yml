@@ -1,6 +1,5 @@
 
 services:
-
   postgres:
     image: postgres:16-alpine
     container_name: beacon-postgres
@@ -30,8 +29,7 @@ services:
       retries: 10
 
   migrate:
-    build:
-      context: ./services/api
+    image: ${REGISTRY}/${IMAGE_OWNER}/orbit-beacon-api:${IMAGE_TAG}
     env_file:
       - .env
     command: npm run migrate
@@ -41,8 +39,7 @@ services:
     restart: "no"
 
   api:
-    build:
-      context: ./services/api
+    image: ${REGISTRY}/${IMAGE_OWNER}/orbit-beacon-api:${IMAGE_TAG}
     container_name: beacon-api
     restart: unless-stopped
     env_file:
@@ -56,8 +53,7 @@ services:
         condition: service_completed_successfully
 
   worker:
-    build:
-      context: ./services/worker
+    image: ${REGISTRY}/${IMAGE_OWNER}/orbit-beacon-worker:${IMAGE_TAG}
     container_name: beacon-worker
     restart: unless-stopped
     env_file:
@@ -71,13 +67,12 @@ services:
         condition: service_completed_successfully
 
   frontend:
-    build:
-      context: ./services/frontend
+    image: ${REGISTRY}/${IMAGE_OWNER}/orbit-beacon-frontend:${IMAGE_TAG}
     container_name: beacon-frontend
     restart: unless-stopped
+
   nginx:
-    build:
-      context: ./nginx
+    image: ${REGISTRY}/${IMAGE_OWNER}/orbit-beacon-nginx:${IMAGE_TAG}
     container_name: beacon-nginx
     volumes:
       - ./certbot/www:/var/www/certbot
@@ -89,7 +84,7 @@ services:
     depends_on:
       - api
       - frontend
+
 volumes:
   postgres_data:
   redis_data:
-
