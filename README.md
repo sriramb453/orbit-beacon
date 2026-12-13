@@ -1,6 +1,5 @@
 # ArachNITT
 
-This is the code for **ArachNITT**, the order tracking system at Orbit Express.
 
 You have been hired as their first DevOps engineer. Read `TASK.md` for what you need to do. The full task document has the story, the rules and how we grade.
 
