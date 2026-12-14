@@ -13,8 +13,32 @@ app.use(cors());
 app.use(express.json());
 
 console.log('Starting Beacon API...');
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok' });
+
+app.get('/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+
+    if (!redis.isReady) {
+      throw new Error('Redis is not ready');
+    }
+
+    res.status(200).json({
+      status: 'ok',
+      postgres: 'connected',
+      redis: 'connected'
+    });
+  } catch (error) {
+    res.status(503).json({
+      status: 'error',
+      message: error.message
+    });
+  }
+});
+
+app.get('/version', (req, res) => {
+  res.json({
+    version: process.env.APP_VERSION || 'unknown'
+  });
 });
 
 app.get('/api/orders', async (req, res) => {

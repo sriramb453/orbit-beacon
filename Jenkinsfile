@@ -74,7 +74,10 @@ pipeline {
         stage('Docker Build') {
             steps {
                 sh '''
-                    docker build -t $REGISTRY/$IMAGE_OWNER/orbit-beacon-api:$IMAGE_TAG ./services/api
+	            docker build \
+		    --build-arg APP_VERSION=$IMAGE_TAG \
+                    -t $REGISTRY/$IMAGE_OWNER/orbit-beacon-api:$IMAGE_TAG \
+		    ./services/api
                     docker build -t $REGISTRY/$IMAGE_OWNER/orbit-beacon-worker:$IMAGE_TAG ./services/worker
                     docker build -t $REGISTRY/$IMAGE_OWNER/orbit-beacon-frontend:$IMAGE_TAG ./services/frontend
                     docker build -t $REGISTRY/$IMAGE_OWNER/orbit-beacon-nginx:$IMAGE_TAG ./nginx
