@@ -1,0 +1,4 @@
+title = "Orbit Beacon Secret Scanning"
+
+[extend]
+useDefault = true

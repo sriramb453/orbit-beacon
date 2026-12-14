@@ -22,14 +22,28 @@ pipeline {
             }
         }
 
-        stage('Set Image Tag') {
+        stage('Secret Scanning') {
+        steps {
+        sh '''
+            docker run --rm \
+                -v "$WORKSPACE:/repo" \
+                zricethezav/gitleaks:latest \
+                detect \
+                --source=/repo \
+                --config=/repo/.gitleaks.toml \
+                --redact \
+                --exit-code 1
+        '''
+         }
+      }   
+      stage('Set Image Tag') {
             steps {
                 script {
                     env.IMAGE_TAG = sh(
                         script: 'git rev-parse HEAD',
                         returnStdout: true
                     ).trim()
-
+ 
                     echo "Building images for commit: ${env.IMAGE_TAG}"
                 }
             }
