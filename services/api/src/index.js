@@ -35,12 +35,6 @@ app.get('/health', async (req, res) => {
   }
 });
 
-app.get('/version', (req, res) => {
-  res.json({
-    version: process.env.APP_VERSION || 'unknown'
-  });
-});
-
 app.get('/api/orders', async (req, res) => {
   try {
     let sql = 'SELECT * FROM orders';

@@ -74,7 +74,6 @@ pipeline {
             steps {
                 sh '''
                     docker build \
-                    --build-arg APP_VERSION=$IMAGE_TAG \
                     -t $IMAGE_OWNER/orbit-beacon-api:$IMAGE_TAG \
                     ./services/api
 
