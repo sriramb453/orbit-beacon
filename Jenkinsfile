@@ -9,7 +9,6 @@ pipeline {
     }
 
     environment {
-        REGISTRY = 'ghcr.io'
         IMAGE_OWNER = 'sriramb453'
         EC2_HOST = '172.17.0.1'
         EC2_USER = 'ubuntu'
@@ -74,35 +73,46 @@ pipeline {
         stage('Docker Build') {
             steps {
                 sh '''
-	            docker build \
-		    --build-arg APP_VERSION=$IMAGE_TAG \
-                    -t $REGISTRY/$IMAGE_OWNER/orbit-beacon-api:$IMAGE_TAG \
-		    ./services/api
-                    docker build -t $REGISTRY/$IMAGE_OWNER/orbit-beacon-worker:$IMAGE_TAG ./services/worker
-                    docker build -t $REGISTRY/$IMAGE_OWNER/orbit-beacon-frontend:$IMAGE_TAG ./services/frontend
-                    docker build -t $REGISTRY/$IMAGE_OWNER/orbit-beacon-nginx:$IMAGE_TAG ./nginx
+                    docker build \
+                    --build-arg APP_VERSION=$IMAGE_TAG \
+                    -t $IMAGE_OWNER/orbit-beacon-api:$IMAGE_TAG \
+                    ./services/api
+
+                    docker build \
+                    -t $IMAGE_OWNER/orbit-beacon-worker:$IMAGE_TAG \
+                    ./services/worker
+
+                    docker build \
+                    -t $IMAGE_OWNER/orbit-beacon-frontend:$IMAGE_TAG \
+                    ./services/frontend
+
+                    docker build \
+                    -t $IMAGE_OWNER/orbit-beacon-nginx:$IMAGE_TAG \
+                    ./nginx
                 '''
             }
         }
 
-        stage('Push to GHCR') {
+        stage('Push to Docker Hub') {
             steps {
                 withCredentials([usernamePassword(
-                    credentialsId: 'ghcr-credentials',
-                    usernameVariable: 'GHCR_USER',
-                    passwordVariable: 'GHCR_TOKEN'
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKERHUB_USER',
+                    passwordVariable: 'DOCKERHUB_TOKEN'
                 )]) {
                     sh '''
                         set +x
-                        echo "$GHCR_TOKEN" | docker login ghcr.io \
-                            -u "$GHCR_USER" --password-stdin
 
-                        docker push $REGISTRY/$IMAGE_OWNER/orbit-beacon-api:$IMAGE_TAG
-                        docker push $REGISTRY/$IMAGE_OWNER/orbit-beacon-worker:$IMAGE_TAG
-                        docker push $REGISTRY/$IMAGE_OWNER/orbit-beacon-frontend:$IMAGE_TAG
-                        docker push $REGISTRY/$IMAGE_OWNER/orbit-beacon-nginx:$IMAGE_TAG
+                        echo "$DOCKERHUB_TOKEN" | docker login \
+                            -u "$DOCKERHUB_USER" \
+                            --password-stdin
 
-                        docker logout ghcr.io
+                        docker push $IMAGE_OWNER/orbit-beacon-api:$IMAGE_TAG
+                        docker push $IMAGE_OWNER/orbit-beacon-worker:$IMAGE_TAG
+                        docker push $IMAGE_OWNER/orbit-beacon-frontend:$IMAGE_TAG
+                        docker push $IMAGE_OWNER/orbit-beacon-nginx:$IMAGE_TAG
+
+                        docker logout
                     '''
                 }
             }
@@ -121,7 +131,6 @@ pipeline {
                             docker compose pull && \
                             docker compose run --rm migrate && \
                             docker compose up -d --remove-orphans"
-
                     '''
                 }
             }
@@ -130,13 +139,15 @@ pipeline {
 
     post {
         success {
-            echo 'CI, GHCR publishing, and EC2 deployment completed successfully.'
+            echo 'CI, Docker Hub publishing, and EC2 deployment completed successfully.'
         }
+
         failure {
             echo 'Pipeline failed. Check the stage logs.'
         }
+
         always {
-            sh 'docker logout ghcr.io || true'
+            sh 'docker logout || true'
             cleanWs()
         }
     }

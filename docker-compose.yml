@@ -29,7 +29,7 @@ services:
       retries: 10
 
   migrate:
-    image: ${REGISTRY}/${IMAGE_OWNER}/orbit-beacon-api:${IMAGE_TAG}
+    image: ${IMAGE_OWNER}/orbit-beacon-api:${IMAGE_TAG}
     env_file:
       - .env
     command: npm run migrate
@@ -39,7 +39,7 @@ services:
     restart: "no"
 
   api:
-    image: ${REGISTRY}/${IMAGE_OWNER}/orbit-beacon-api:${IMAGE_TAG}
+    image: ${IMAGE_OWNER}/orbit-beacon-api:${IMAGE_TAG}
     container_name: beacon-api
     restart: unless-stopped
     env_file:
@@ -53,7 +53,7 @@ services:
         condition: service_completed_successfully
 
   worker:
-    image: ${REGISTRY}/${IMAGE_OWNER}/orbit-beacon-worker:${IMAGE_TAG}
+    image: ${IMAGE_OWNER}/orbit-beacon-worker:${IMAGE_TAG}
     container_name: beacon-worker
     restart: unless-stopped
     env_file:
@@ -67,12 +67,12 @@ services:
         condition: service_completed_successfully
 
   frontend:
-    image: ${REGISTRY}/${IMAGE_OWNER}/orbit-beacon-frontend:${IMAGE_TAG}
+    image: ${IMAGE_OWNER}/orbit-beacon-frontend:${IMAGE_TAG}
     container_name: beacon-frontend
     restart: unless-stopped
 
   nginx:
-    image: ${REGISTRY}/${IMAGE_OWNER}/orbit-beacon-nginx:${IMAGE_TAG}
+    image: ${IMAGE_OWNER}/orbit-beacon-nginx:${IMAGE_TAG}
     container_name: beacon-nginx
     volumes:
       - ./certbot/www:/var/www/certbot
